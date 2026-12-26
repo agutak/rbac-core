@@ -11,7 +11,7 @@ public class RbacSessionsRepository : RbacSessionsRepository<RbacSession>
     }
 }
 
-public class RbacSessionsRepository<TSession> : IRbacSessionsRepository<TSession>
+public class RbacSessionsRepository<TSession> : ISessionsRepository<TSession>
     where TSession : RbacSession
 {
     private readonly RbacDbContext _dbContext;

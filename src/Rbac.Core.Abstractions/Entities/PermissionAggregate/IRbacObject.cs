@@ -2,5 +2,5 @@
 
 public interface IRbacObject
 {
-    public Guid Id { get; init; }
+    Guid Id { get; init; }
 }

@@ -2,23 +2,31 @@
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
-public class ReviewService : ReviewService<Role, SimplePermission, BaseRbacOperation>
+public class ReviewService : ReviewService<Role, SimplePermission, BaseRbacOperation, RbacSession>
 {
-    public ReviewService(IRolesRepository<Role> rolesRepository) : base(rolesRepository)
+    public ReviewService(
+        IRolesRepository<Role> rolesRepository,
+        ISessionsRepository<RbacSession> sessionsRepository)
+        : base(rolesRepository, sessionsRepository)
     {
     }
 }
 
-public class ReviewService<TRole, TPermission, TOperation> : IReviewService<TRole, TPermission, TOperation>
+public class ReviewService<TRole, TPermission, TOperation, TSession> : IReviewService<TRole, TPermission, TOperation>
     where TRole : Role
     where TPermission : Permission
     where TOperation : IRbacOperation
+    where TSession : RbacSession
 {
     private readonly IRolesRepository<TRole> _rolesRepository;
+    private readonly ISessionsRepository<TSession> _sessionsRepository;
 
-    public ReviewService(IRolesRepository<TRole> rolesRepository)
+    public ReviewService(
+        IRolesRepository<TRole> rolesRepository,
+        ISessionsRepository<TSession> sessionsRepository)
     {
         _rolesRepository = rolesRepository;
+        _sessionsRepository = sessionsRepository;
     }
 
     public async Task<List<Guid>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken)
@@ -51,12 +59,16 @@ public class ReviewService<TRole, TPermission, TOperation> : IReviewService<TRol
 
     public async Task<List<TRole>> GetSessionRolesAsync(Guid sessionId, CancellationToken cancellationToken)
     {
-        return [];
+        return await _sessionsRepository
+            .GetSessionRolesAsync<TRole>(sessionId, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     public async Task<List<TPermission>> GetSessionPermissionsAsync(Guid sessionId, CancellationToken cancellationToken)
     {
-        return [];
+        return await _sessionsRepository
+            .GetSessionPermissionsAsync<TPermission>(sessionId, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     public async Task<List<TOperation>> GetRoleOperationsOnObjectAsync(Guid roleId, Guid objectId, CancellationToken cancellationToken)

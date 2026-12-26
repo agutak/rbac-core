@@ -4,23 +4,25 @@ public class RbacSession : Entity
 {
     private readonly List<RbacSessionRole> _rbacSessionRoles = [];
 
-    private RbacSession() { }
-
-    public RbacSession(Guid id, string name, string? description, Guid userId)
-        : base(id, name, description)
+    protected RbacSession(Guid id, string name, string? description, Guid userId)
+        : base(id)
     {
+        Name = name;
+        Description = description;
         UserId = userId;
     }
 
+    public string Name { get; init; }
+    public string? Description { get; init; }
     public Guid UserId { get; init; }
 
     public IReadOnlyList<RbacSessionRole> RbacSessionRoles =>
         _rbacSessionRoles.AsReadOnly();
 
-    private void AddRoles(List<Role> roles)
+    private void AddRoles(List<Guid> rolesIds)
     {
-        foreach (var role in roles)
-            _rbacSessionRoles.Add(new(Id, role.Id));
+        foreach (var roleId in rolesIds)
+            AddActiveRole(roleId);
     }
 
     public void AddActiveRole(Guid roleId)
@@ -33,18 +35,18 @@ public class RbacSession : Entity
 
     public void DropActiveRole(Guid roleId)
     {
-        var role = _rbacSessionRoles.FirstOrDefault(x => x.RoleId == roleId);
+        var sessionRole = _rbacSessionRoles.FirstOrDefault(x => x.RoleId == roleId);
 
-        if (role is null)
+        if (sessionRole is null)
             return;
 
-        _rbacSessionRoles.Remove(role);
+        _rbacSessionRoles.Remove(sessionRole);
     }
 
-    public static RbacSession Create(Guid id, string name, string? description, Guid userId, List<Role> roles)
+    public static RbacSession Create(Guid id, string name, string? description, Guid userId, List<Guid> rolesIds)
     {
         var session = new RbacSession(id, name, description, userId);
-        session.AddRoles(roles);
+        session.AddRoles(rolesIds);
         return session;
     }
 }

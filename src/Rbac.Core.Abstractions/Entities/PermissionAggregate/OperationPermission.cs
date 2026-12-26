@@ -2,7 +2,7 @@
 
 public class OperationPermission : Permission
 {
-    public OperationPermission(
+    protected OperationPermission(
         Guid id,
         string name,
         string? description,
@@ -12,16 +12,38 @@ public class OperationPermission : Permission
         OperationId = operationId;
     }
 
-    public OperationPermission(
+    protected OperationPermission(
         Guid id,
         string name,
         string? description,
         IRbacOperation rbacOperation)
         : base(id, name, description)
     {
-        ArgumentNullException.ThrowIfNull(rbacOperation, nameof(rbacOperation));
         OperationId = rbacOperation.Id;
     }
 
     public Guid OperationId { get; init; }
+
+    public static OperationPermission Create(
+        Guid id,
+        string name,
+        string? description,
+        Guid operationId)
+    {
+        ValidateName(name);
+        return new OperationPermission(id, name, description, operationId);
+    }
+
+    public static OperationPermission Create(
+        Guid id,
+        string name,
+        string? description,
+        IRbacOperation rbacOperation)
+    {
+        ValidateName(name);
+
+        ArgumentNullException.ThrowIfNull(rbacOperation, nameof(rbacOperation));
+
+        return new OperationPermission(id, name, description, rbacOperation);
+    }
 }

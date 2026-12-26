@@ -1,26 +1,33 @@
 ﻿namespace AHutak.Rbac.Core.Abstractions.Entities;
 
-public class Role(Guid id, string name, string? description) : Entity(id, name, description)
+public class Role : Entity
 {
-    private readonly List<UserAssignment> _userAssignments = [];
     private readonly List<PermissionAssignment> _permissionAssignments = [];
 
-    public IReadOnlyList<UserAssignment> UserAssignments =>
-        _userAssignments.AsReadOnly();
+    protected Role(Guid id, string name, string? description) : base(id)
+    {
+        Name = name;
+        Description = description;
+    }
+
+    public string Name { get; protected set; }
+    public string? Description { get; protected set; }
+
     public IReadOnlyList<PermissionAssignment> PermissionAssignments =>
         _permissionAssignments.AsReadOnly();
 
-    public virtual void AssignUser(Guid userId)
+    public static Role Create(Guid id, string name, string? description)
     {
-        if (_userAssignments.Any(x => x.UserId == userId))
-            return;
-
-        _userAssignments.Add(new UserAssignment(userId, Id));
+        ValidateName(name);
+        return new Role(id, name, description);
     }
 
-    public virtual void DeassignUser(Guid userId)
+    public virtual void UpdateInfo(string name, string? description)
     {
-        _ = _userAssignments.RemoveAll(x => x.UserId == userId);
+        ValidateName(name);
+
+        Name = name;
+        Description = description;
     }
 
     public virtual void GrantPermission(Guid permissionId)
@@ -34,5 +41,29 @@ public class Role(Guid id, string name, string? description) : Entity(id, name, 
     public virtual void RevokePermission(Guid permissionId)
     {
         _ = _permissionAssignments.RemoveAll(x => x.PermissionId == permissionId);
+    }
+
+    public virtual void RevokeAllPermissions()
+    {
+        _permissionAssignments.Clear();
+    }
+
+    public virtual void UpdatePermissionAssignments(IEnumerable<Guid> permissionIds)
+    {
+        var currentPermissionIds = _permissionAssignments.Select(x => x.PermissionId).ToList();
+        var permissionIdsToAdd = permissionIds.Except(currentPermissionIds).ToList();
+        var permissionIdsToRemove = currentPermissionIds.Except(permissionIds).ToList();
+
+        _ = _permissionAssignments.RemoveAll(x => permissionIdsToRemove.Contains(x.PermissionId));
+
+        foreach (var permissionId in permissionIdsToAdd)
+        {
+            _permissionAssignments.Add(new PermissionAssignment(Id, permissionId));
+        }
+    }
+
+    private static void ValidateName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
     }
 }

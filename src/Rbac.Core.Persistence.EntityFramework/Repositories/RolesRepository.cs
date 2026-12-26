@@ -55,7 +55,6 @@ public class RolesRepository<TRole> : IRolesRepository<TRole> where TRole : Role
     {
         return await _set
             .Include(x => x.PermissionAssignments)
-            .Include(x => x.UserAssignments)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             .ConfigureAwait(false);
     }

@@ -2,10 +2,10 @@
 
 public class PermissionAssignment
 {
-    public PermissionAssignment(Guid permissionId, Guid roleId)
+    public PermissionAssignment(Guid roleId, Guid permissionId)
     {
-        PermissionId = permissionId;
         RoleId = roleId;
+        PermissionId = permissionId;
     }
 
     public Guid PermissionId { get; init; }

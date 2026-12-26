@@ -1,16 +1,19 @@
 ﻿using AHutak.Rbac.Core.Abstractions.Entities;
+using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
-public interface IAdministrativeService<TRole, TSession>
+public interface IAdministrativeService<TRole, TUser, TSession>
     where TRole : Role
+    where TUser : User
     where TSession : RbacSession
 {
-    Task DeleteUserAsync(Guid userId, CancellationToken cancellationToken);
+    Task AddUserAsync(TUser user, CancellationToken cancellationToken);
+    Task<bool> DeleteUserAsync(Guid userId, CancellationToken cancellationToken);
     Task AddRoleAsync(TRole role, CancellationToken cancellationToken);
     Task<bool> DeleteRoleAsync(Guid roleId, CancellationToken cancellationToken);
-    Task<bool> AssignUserAsync(Guid userId, Guid roleId, CancellationToken cancellationToken);
-    Task<bool> DeassignUserAsync(Guid userId, Guid roleId, CancellationToken cancellationToken);
+    Task<bool> AssignRoleAsync(Guid roleId, Guid userId, CancellationToken cancellationToken);
+    Task<bool> DeassignRoleAsync(Guid roleId, Guid userId, CancellationToken cancellationToken);
     Task<bool> GrantPermissionAsync(Guid permissionId, Guid roleId, CancellationToken cancellationToken);
     Task<bool> RevokePermissionAsync(Guid permissionId, Guid roleId, CancellationToken cancellationToken);
     Task CreateSessionAsync(TSession rbacSession, CancellationToken cancellationToken);

@@ -10,4 +10,14 @@ public class SimplePermission : Permission
     {
 
     }
+
+    public static SimplePermission Create(
+        Guid id,
+        string name,
+        string? description)
+    {
+        ValidateName(name);
+
+        return new SimplePermission(id, name, description);
+    }
 }

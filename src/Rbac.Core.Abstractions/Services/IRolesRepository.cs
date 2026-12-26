@@ -12,6 +12,8 @@ public interface IRolesRepository<TRole> where TRole : Role
 
     Task DeleteAsync(TRole role, CancellationToken cancellationToken);
 
+    Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken);
+
     Task<List<Guid>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken);
 
     Task<List<TRole>> GetAssignedRolesAsync(Guid userId, CancellationToken cancellationToken);
