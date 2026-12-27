@@ -1,8 +1,9 @@
 ﻿using AHutak.Rbac.Core.Abstractions.Entities;
+using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
-public class ReviewService : ReviewService<Role, SimplePermission, BaseRbacOperation, RbacSession>
+public class ReviewService : ReviewService<Role, SimplePermission, User, BaseRbacOperation, RbacSession>, IBaseReviewService
 {
     public ReviewService(
         IRolesRepository<Role> rolesRepository,
@@ -12,9 +13,11 @@ public class ReviewService : ReviewService<Role, SimplePermission, BaseRbacOpera
     }
 }
 
-public class ReviewService<TRole, TPermission, TOperation, TSession> : IReviewService<TRole, TPermission, TOperation>
+public class ReviewService<TRole, TPermission, TUser, TOperation, TSession>
+    : IReviewService<TRole, TPermission, TUser, TOperation>
     where TRole : Role
     where TPermission : Permission
+    where TUser : User
     where TOperation : IRbacOperation
     where TSession : RbacSession
 {
@@ -29,10 +32,10 @@ public class ReviewService<TRole, TPermission, TOperation, TSession> : IReviewSe
         _sessionsRepository = sessionsRepository;
     }
 
-    public async Task<List<Guid>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken)
+    public async Task<List<TUser>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken)
     {
         return await _rolesRepository
-            .GetAssignedUsersAsync(roleId, cancellationToken)
+            .GetAssignedUsersAsync<TUser>(roleId, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -67,7 +70,7 @@ public class ReviewService<TRole, TPermission, TOperation, TSession> : IReviewSe
     public async Task<List<TPermission>> GetSessionPermissionsAsync(Guid sessionId, CancellationToken cancellationToken)
     {
         return await _sessionsRepository
-            .GetSessionPermissionsAsync<TPermission>(sessionId, cancellationToken)
+            .GetSessionPermissionsAsync<TRole, TPermission>(sessionId, cancellationToken)
             .ConfigureAwait(false);
     }
 

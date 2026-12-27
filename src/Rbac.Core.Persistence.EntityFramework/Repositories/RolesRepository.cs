@@ -1,6 +1,8 @@
 ﻿using AHutak.Rbac.Core.Abstractions.Entities;
+using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 using AHutak.Rbac.Core.Abstractions.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace AHutak.Rbac.Core.Persistence.EntityFramework;
 
@@ -61,18 +63,30 @@ public class RolesRepository<TRole> : IRolesRepository<TRole> where TRole : Role
 
     public virtual async Task<List<TRole>> GetAssignedRolesAsync(Guid userId, CancellationToken cancellationToken)
     {
-        return await _readOnlySet
-            .Where(x => x.UserAssignments.Any(u => u.UserId == userId))
+        return await _dbContext.Set<RoleAssignment>()
+            .AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .Join(
+                _readOnlySet,
+                ra => ra.RoleId,
+                r => r.Id,
+                (ra, r) => r
+            )
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }
 
-    public virtual async Task<List<Guid>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken)
+    public virtual async Task<List<TUser>> GetAssignedUsersAsync<TUser>(Guid roleId, CancellationToken cancellationToken)
+        where TUser : User
     {
-        return await _readOnlySet
-            .Where(x => x.Id == roleId)
-            .SelectMany(x => x.UserAssignments)
-            .Select(x => x.UserId)
+        return await _dbContext.Set<RoleAssignment>()
+            .Where(x => x.RoleId == roleId)
+            .Join(
+                _dbContext.Set<TUser>(),
+                ra => ra.UserId,
+                u => u.Id,
+                (ra, u) => u
+            )
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }
@@ -99,15 +113,28 @@ public class RolesRepository<TRole> : IRolesRepository<TRole> where TRole : Role
     {
         var permissions = _dbContext.Set<TPermission>();
 
-        return await _readOnlySet
-            .Where(x => x.UserAssignments.Any(u => u.UserId == userId))
+        return await _dbContext.Set<RoleAssignment>()
+            .Where(x => x.UserId == userId)
+            .Join(
+                _readOnlySet,
+                ra => ra.RoleId,
+                r => r.Id,
+                (ra, r) => r)
             .SelectMany(x => x.PermissionAssignments)
             .Join(
                 permissions,
                 pa => pa.PermissionId,
                 p => p.Id,
                 (pa, p) => p)
+            .Distinct()
             .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public virtual async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return await _readOnlySet
+            .AnyAsync(x => x.Id == id, cancellationToken)
             .ConfigureAwait(false);
     }
 

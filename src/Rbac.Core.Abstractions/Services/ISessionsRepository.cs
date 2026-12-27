@@ -10,13 +10,16 @@ public interface ISessionsRepository<TSession> where TSession : RbacSession
 
     Task DeleteAsync(TSession rbacSession, CancellationToken cancellationToken);
 
+    Task DeleteRangeAsync(List<TSession> rbacSessions, CancellationToken cancellationToken);
+
     Task<TSession?> GetAggregateAsync(Guid id, CancellationToken cancellationToken);
 
     Task<List<TSession>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken);
 
-    Task DeleteByUserIdAsync(Guid userId, CancellationToken cancellationToken);
+    Task<List<TPermission>> GetSessionPermissionsAsync<TRole, TPermission>(Guid id, CancellationToken cancellationToken)
+        where TRole : Role
+        where TPermission : Permission;
 
-    Task<List<TPermission>> GetSessionPermissionsAsync<TPermission>(Guid id, CancellationToken cancellationToken);
-
-    Task<List<TRole>> GetSessionRolesAsync<TRole>(Guid id, CancellationToken cancellationToken);
+    Task<List<TRole>> GetSessionRolesAsync<TRole>(Guid id, CancellationToken cancellationToken)
+        where TRole : Role;
 }

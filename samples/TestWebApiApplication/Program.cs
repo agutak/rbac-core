@@ -1,6 +1,8 @@
 ﻿using AHutak.Rbac.Core.Abstractions.Entities;
+using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 using AHutak.Rbac.Core.Abstractions.Services;
 using AHutak.Rbac.Core.Persistence.EntityFramework;
+using AHutak.Rbac.Core.Persistence.EntityFramework.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
@@ -10,9 +12,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // RBAC ->
-builder.Services.AddScoped<IAdministrativeService<Role>, AdministrativeService>();
-builder.Services.AddScoped<IReviewService<Role, SimplePermission>, ReviewService>();
-
 var dbConnectionString = builder.Configuration.GetConnectionString("RbacDb");
 
 builder.Services.AddDbContext<RbacDbContext>(builder =>
@@ -23,6 +22,12 @@ builder.Services.AddDbContext<RbacDbContext>(builder =>
             .MigrationsAssembly(Assembly.GetExecutingAssembly().FullName)));
 
 builder.Services.AddScoped<IRolesRepository<Role>, RolesRepository>();
+builder.Services.AddScoped<ISessionsRepository<RbacSession>, RbacSessionsRepository>();
+builder.Services.AddScoped<IPermissionsRepository<SimplePermission>, PermissionsRepository>();
+builder.Services.AddScoped<IUsersRepository<User>, UsersRepository>();
+
+builder.Services.AddScoped<IBaseAdministrativeService, AdministrativeService>();
+builder.Services.AddScoped<IBaseReviewService, ReviewService>();
 // <- RBAC
 
 var app = builder.Build();
@@ -32,18 +37,15 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.MapGet("/test", async (
-    IAdministrativeService<Role> administrativeService,
-    IReviewService<Role, SimplePermission> reviewService,
+    IBaseAdministrativeService administrativeService,
+    IBaseReviewService reviewService,
     CancellationToken cancellationToken) =>
 {
-    var role = new Role(Guid.NewGuid(), "MyFirstRole", null);
+    var roleId = Guid.CreateVersion7();
+    var userId = Guid.CreateVersion7();
+    var permId = Guid.CreateVersion7();
 
-    var userId = Guid.NewGuid().ToString();
-    var permId = Guid.NewGuid();
-    var roleId = role.Id;
-
-    role.AssignUser(userId);
-    role.GrantPermission(permId);
+    var role = Role.Create(roleId, "MyFirstRole", null);
 
     await administrativeService.AddRoleAsync(role, cancellationToken);
 
@@ -53,7 +55,7 @@ app.MapGet("/test", async (
 
     //await administrativeService.AssignUserAsync(userId, roleId, cancellationToken);
 
-    //await administrativeService.GrantPermissionAsync(permId, roleId, cancellationToken);
+    await administrativeService.GrantPermissionAsync(permId, roleId, cancellationToken);
 
     //var result = await reviewService.GetAssignedRolesAsync(userId, cancellationToken);
 

@@ -1,4 +1,5 @@
 ﻿using AHutak.Rbac.Core.Abstractions.Entities;
+using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
@@ -14,7 +15,8 @@ public interface IRolesRepository<TRole> where TRole : Role
 
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<List<Guid>> GetAssignedUsersAsync(Guid roleId, CancellationToken cancellationToken);
+    Task<List<TUser>> GetAssignedUsersAsync<TUser>(Guid roleId, CancellationToken cancellationToken)
+        where TUser : User;
 
     Task<List<TRole>> GetAssignedRolesAsync(Guid userId, CancellationToken cancellationToken);
 

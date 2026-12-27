@@ -3,6 +3,11 @@ using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
+public interface IBaseAdministrativeService : IAdministrativeService<Role, User, RbacSession>
+{
+
+}
+
 public interface IAdministrativeService<TRole, TUser, TSession>
     where TRole : Role
     where TUser : User

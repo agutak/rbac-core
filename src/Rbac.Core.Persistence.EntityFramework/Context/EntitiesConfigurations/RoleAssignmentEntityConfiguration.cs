@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AHutak.Rbac.Core.Persistence.EntityFramework;
 
-internal sealed class UserAssignmentEntityConfiguration : IEntityTypeConfiguration<RoleAssignment>
+internal sealed class RoleAssignmentEntityConfiguration : IEntityTypeConfiguration<RoleAssignment>
 {
     private static readonly string _keyPropertyName = "_id";
 
     public void Configure(EntityTypeBuilder<RoleAssignment> builder)
     {
-        builder.ToTable("UserAssignments");
+        builder.ToTable("RoleAssignments");
 
         builder.Property<int>(_keyPropertyName);
 

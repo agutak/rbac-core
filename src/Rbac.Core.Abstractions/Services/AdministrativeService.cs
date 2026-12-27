@@ -3,12 +3,12 @@ using AHutak.Rbac.Core.Abstractions.Entities.UserAggregate;
 
 namespace AHutak.Rbac.Core.Abstractions.Services;
 
-public class AdministrativeService : AdministrativeService<Role, User, Permission, RbacSession>
+public class AdministrativeService : AdministrativeService<Role, User, SimplePermission, RbacSession>, IBaseAdministrativeService
 {
     public AdministrativeService(
         IRolesRepository<Role> rolesRepository,
         IUsersRepository<User> usersRepository,
-        IPermissionsRepository<Permission> permissionsRepository,
+        IPermissionsRepository<SimplePermission> permissionsRepository,
         ISessionsRepository<RbacSession> sessionsRepository)
         : base(rolesRepository, usersRepository, permissionsRepository, sessionsRepository)
     {
@@ -60,8 +60,12 @@ public class AdministrativeService<TRole, TUser, TPermission, TSession> : IAdmin
             .DeleteAsync(user, cancellationToken)
             .ConfigureAwait(false);
 
+        var sessions = await _sessionsRepository
+            .GetByUserIdAsync(userId, cancellationToken)
+            .ConfigureAwait(false);
+
         await _sessionsRepository
-            .DeleteByUserIdAsync(userId, cancellationToken)
+            .DeleteRangeAsync(sessions, cancellationToken)
             .ConfigureAwait(false);
 
         return true;
@@ -254,7 +258,7 @@ public class AdministrativeService<TRole, TUser, TPermission, TSession> : IAdmin
     public async Task<bool> CheckAccessAsync(Guid sessionId, Guid operationId, Guid objectId, CancellationToken cancellationToken)
     {
         var sessionPermissions = await _sessionsRepository
-            .GetSessionPermissionsAsync<TPermission>(sessionId, cancellationToken)
+            .GetSessionPermissionsAsync<TRole, TPermission>(sessionId, cancellationToken)
             .ConfigureAwait(false);
 
         foreach (var permission in sessionPermissions)
